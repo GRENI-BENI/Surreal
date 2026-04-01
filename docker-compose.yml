@@ -1,0 +1,10 @@
+version: '3.8'
+
+services:
+  surrealdb:
+    image: surrealdb/surrealdb:latest
+    container_name: recipe_surrealdb
+    ports:
+      - "8000:8000"
+    command: start --log trace --user root --pass root memory
+    restart: always

@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+dist/
+
+# Binaries & Databases
+surreal.exe
+*.db
+*.log
+
+# Environment & Secrets
+.env
+.env.local
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# TSOA Generated
+src/routes.ts
+src/swagger.json
