@@ -1,13 +1,20 @@
-import { app } from './app';
-import { connectDB } from './db/surreal';
+console.log("=== APP STARTING ===");
+import { app } from "./app";
+import { connectDB } from "./db/surreal";
 
-const port = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3000;
 
-async function startServer() {
+async function start() {
+  console.log("🚀 Starting server initialization...");
   await connectDB();
-  app.listen(port, () =>
-    console.log(`Server started at http://localhost:${port}`)
-  );
+
+  app.listen(PORT, () => {
+    console.log(`🌐 Server is running on port ${PORT}`);
+    console.log(`📄 Swagger docs: http://localhost:${PORT}/docs`);
+  });
 }
 
-startServer();
+start().catch((err) => {
+  console.error("🔥 Fatal error during startup:", err);
+  process.exit(1);
+});

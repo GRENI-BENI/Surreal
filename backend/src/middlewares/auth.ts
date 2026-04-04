@@ -1,33 +1,31 @@
 import * as express from "express";
-import { Request, Response, NextFunction } from "express";
+import * as jwt from "jsonwebtoken";
 
-export function expressAuthentication(
-  request: express.Request,
-  securityName: string,
-  scopes?: string[]
+const JWT_SECRET = process.env.JWT_SECRET || 'secret';
+
+export async function expressAuthentication(
+    request: express.Request,
+    securityName: string,
+    scopes?: string[]
 ): Promise<any> {
   if (securityName === "jwt") {
+    const authHeader = request.headers.authorization;
     const token =
-      request.body.token ||
-      request.query.token ||
-      request.headers["x-access-token"] ||
-      (request.headers.authorization ? request.headers.authorization.split(' ')[1] : undefined);
+        request.body.token ||
+        request.query.token ||
+        request.headers["x-access-token"] ||
+        (authHeader?.startsWith('Bearer ') ? authHeader.split(' ')[1] : authHeader);
 
-    return new Promise((resolve, reject) => {
-      if (!token) {
-        reject(new Error("No token provided"));
-      }
-      
-      import("jsonwebtoken").then(jwt => {
-        jwt.verify(token, process.env.JWT_SECRET || 'secret', function (err: any, decoded: any) {
-          if (err) {
-            reject(err);
-          } else {
-            resolve(decoded);
-          }
-        });
-      });
-    });
+    if (!token) {
+      throw new Error("No token provided");
+    }
+
+    try {
+      return jwt.verify(token, JWT_SECRET);
+    } catch (err) {
+      throw err;
+    }
   }
-  return Promise.reject(new Error("Unknown security name"));
+
+  throw new Error("Unknown security name");
 }

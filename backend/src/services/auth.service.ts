@@ -1,5 +1,5 @@
 import { db } from '../db/surreal';
-import bcrypt from 'bcrypt';
+import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { User, AuthResponse } from '../models/types';
 import { RegisterDto, LoginDto } from '../controllers/auth.controller';

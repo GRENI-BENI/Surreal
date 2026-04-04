@@ -5,20 +5,32 @@ dotenv.config();
 export const db = new Surreal();
 
 export async function connectDB() {
+  const url = process.env.DB_URL || 'http://surrealdb:8000/rpc';
+  const user = process.env.DB_USER || 'root';
+  const pass = process.env.DB_PASS || 'root';
+  const ns = process.env.DB_NS || 'test';
+  const dbName = process.env.DB_DB || 'test';
+
   try {
-    const url = process.env.SURREAL_URL || 'ws://127.0.0.1:8000/rpc';
     await db.connect(url);
+    console.log('📡 Connected to server');
+
     await db.signin({
-      username: process.env.SURREAL_USER || 'root',
-      password: process.env.SURREAL_PASSWORD || 'root',
+      username: String(user),
+      password: String(pass),
     });
+    console.log('🔑 Signed in successfully');
+
     await db.use({
-      namespace: process.env.SURREAL_NS || 'recipe_platform',
-      database: process.env.SURREAL_DB || 'recipe_platform',
+      namespace: String(ns),
+      database: String(dbName),
     });
-    console.log('Connected to SurrealDB');
-  } catch (err) {
-    console.error('Failed to connect to SurrealDB', err);
+
+    console.log('✅ Connected to SurrealDB');
+  } catch (err: any) {
+    // Детальніший лог помилки
+    console.error('❌ DB ERROR:', err.message || err);
+    if (err.details) console.error('Details:', err.details);
     process.exit(1);
   }
 }
