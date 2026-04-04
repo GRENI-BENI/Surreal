@@ -2,10 +2,12 @@
 import Link from 'next/link';
 import {useAuthStore} from '@/store/useAuthStore';
 import {Button} from '@/components/ui/button';
-import {UtensilsCrossed} from 'lucide-react';
+import {UserIcon, UtensilsCrossed} from 'lucide-react';
+import {usePathname} from "next/navigation";
 
 export default function Navbar() {
     const { user, logout } = useAuthStore();
+    const pathname = usePathname();
 
     return (
         <nav className="border-b bg-white">
@@ -15,11 +17,24 @@ export default function Navbar() {
                     <span>Surreal Recipes</span>
                 </Link>
 
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2 sm:gap-4 shrink-0">
                     {user ? (
                         <>
-                            <span className="text-sm text-muted-foreground">Hello, {user.name}</span>
-                            <Button variant="outline" size="sm" onClick={logout}>Logout</Button>
+                            <Link href="/profile">
+                                <Button
+                                    variant={pathname === '/profile' ? "secondary" : "ghost"}
+                                    className="flex items-center gap-2 px-2 sm:px-4"
+                                >
+                                    <div className="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center text-orange-600">
+                                        <UserIcon size={18} />
+                                    </div>
+                                    <span className="hidden sm:inline font-medium">{user.name}</span>
+                                </Button>
+                            </Link>
+
+                            <Button variant="outline" size="sm" onClick={logout} className="hidden sm:flex">
+                                Logout
+                            </Button>
                         </>
                     ) : (
                         <Link href="/login">
