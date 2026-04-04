@@ -1,9 +1,8 @@
-import { db, connectDB } from './surreal';
+import { db } from './instance';
+import bcrypt from "bcryptjs";
 
-async function seed() {
-  await connectDB();
-
-  console.log("Seeding database...");
+export async function runSeed() {
+  console.log("🌱 Starting Database Seeding...");
 
   try {
     // Drop existing tables
@@ -30,9 +29,13 @@ async function seed() {
       DEFINE FIELD servings ON recipe TYPE int;
       DEFINE FIELD image_url ON recipe TYPE option<string>;
       DEFINE FIELD created_at ON recipe TYPE datetime DEFAULT time::now();
+      
       DEFINE FIELD steps ON recipe TYPE array<object>;
-      DEFINE FIELD nutrition ON recipe TYPE option<object>;
-      DEFINE FIELD extra ON recipe TYPE option<object>;
+      DEFINE FIELD steps.*.order ON recipe TYPE int;
+      DEFINE FIELD steps.*.description ON recipe TYPE string;
+
+      DEFINE FIELD nutrition ON recipe TYPE any; 
+      DEFINE FIELD extra ON recipe TYPE any;
 
       DEFINE TABLE ingredient SCHEMAFULL;
       DEFINE FIELD name ON ingredient TYPE string;
@@ -61,6 +64,20 @@ async function seed() {
       DEFINE FIELD rated_at ON rated TYPE datetime DEFAULT time::now();
 
       DEFINE TABLE allergic_to SCHEMAFULL TYPE RELATION IN user OUT ingredient;
+    `);
+
+    const adminPassword = 'admin123';
+    const salt = bcrypt.genSaltSync(10);
+    const hash = bcrypt.hashSync(adminPassword, salt);
+
+    console.log("👤 Creating Tech Admin...");
+
+    await db.query(`
+      CREATE user:admin SET 
+        name = 'Tech Admin',
+        email = 'admin@example.com',
+        password_hash = '${hash}',
+        created_at = time::now();
     `);
 
     // Insert Ingredients
@@ -103,11 +120,8 @@ async function seed() {
     `);
 
     console.log("Database seeded successfully.");
-    process.exit(0);
   } catch (e) {
     console.error("Error seeding DB", e);
-    process.exit(1);
+    throw e;
   }
 }
-
-seed();

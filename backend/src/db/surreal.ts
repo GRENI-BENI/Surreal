@@ -1,8 +1,8 @@
-import { Surreal } from 'surrealdb';
+import { db } from './instance';
+import { runSeed } from './seed';
 import dotenv from 'dotenv';
 dotenv.config();
 
-export const db = new Surreal();
 
 export async function connectDB() {
   const url = process.env.DB_URL || 'http://surrealdb:8000/rpc';
@@ -19,18 +19,20 @@ export async function connectDB() {
       username: String(user),
       password: String(pass),
     });
-    console.log('🔑 Signed in successfully');
 
-    await db.use({
-      namespace: String(ns),
-      database: String(dbName),
-    });
+    await db.query(`DEFINE NAMESPACE IF NOT EXISTS ${ns};`);
+    await db.use({ namespace: ns });
+
+    await db.query(`DEFINE DATABASE IF NOT EXISTS ${dbName};`);
+    await db.use({ namespace: ns, database: dbName });
 
     console.log('✅ Connected to SurrealDB');
+    await runSeed();
+
   } catch (err: any) {
-    // Детальніший лог помилки
     console.error('❌ DB ERROR:', err.message || err);
     if (err.details) console.error('Details:', err.details);
     process.exit(1);
   }
 }
+export { db };
