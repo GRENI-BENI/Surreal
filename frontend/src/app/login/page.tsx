@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 
 export default function LoginPage() {
-    const [email, setEmail] = useState('admin@example.com'); // Дефолт для тестів
+    const [email, setEmail] = useState('admin@example.com');
     const [password, setPassword] = useState('admin123');
     const [loading, setLoading] = useState(false);
     const router = useRouter();
@@ -22,10 +22,10 @@ export default function LoginPage() {
         try {
             const { data } = await api.post('/auth/login', { email, password });
             setAuth(data.user, data.token);
-            toast.success('Вітаємо в системі!');
+            toast.success('Welcome to the website!');
             router.push('/');
         } catch (err: any) {
-            toast.error(err.response?.data?.message || 'Помилка авторизації');
+            toast.error(err.response?.data?.message || 'Authorization error');
         } finally {
             setLoading(false);
         }
@@ -35,7 +35,7 @@ export default function LoginPage() {
         <div className="flex min-h-[calc(100vh-64px)] items-center justify-center">
             <Card className="w-87.5">
                 <CardHeader>
-                    <CardTitle>Вхід в систему</CardTitle>
+                    <CardTitle>Login</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <form onSubmit={onSubmit} className="space-y-4">
@@ -48,7 +48,7 @@ export default function LoginPage() {
                             <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
                         </div>
                         <Button type="submit" className="w-full" disabled={loading}>
-                            {loading ? 'Завантаження...' : 'Увійти'}
+                            {loading ? 'Loading...' : 'Log in'}
                         </Button>
                     </form>
                 </CardContent>

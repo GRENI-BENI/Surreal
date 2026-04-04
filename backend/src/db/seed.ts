@@ -224,7 +224,7 @@ export async function runSeed() {
         ];
 
       CREATE recipe:guacamole SET 
-        name = 'Homemade ', 
+        name = 'Homemade Guacamole', 
         description = 'Creamy Mexican dip with a kick of lime.',
         category = 'appetizer', difficulty = 'easy', prep_time = 10, cook_time = 0, servings = 4,
         image_url = 'https://images.unsplash.com/photo-1680992071073-cb1696ba8d3e?q=80&w=800',

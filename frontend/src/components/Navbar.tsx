@@ -12,18 +12,18 @@ export default function Navbar() {
             <div className="container mx-auto flex h-16 items-center justify-between px-4">
                 <Link href="/" className="flex items-center gap-2 font-bold text-xl">
                     <UtensilsCrossed className="text-orange-500" />
-                    <span>SurrealRecipes</span>
+                    <span>Surreal Recipes</span>
                 </Link>
 
                 <div className="flex items-center gap-4">
                     {user ? (
                         <>
-                            <span className="text-sm text-muted-foreground">Привіт, {user.name}</span>
-                            <Button variant="outline" size="sm" onClick={logout}>Вийти</Button>
+                            <span className="text-sm text-muted-foreground">Hello, {user.name}</span>
+                            <Button variant="outline" size="sm" onClick={logout}>Logout</Button>
                         </>
                     ) : (
                         <Link href="/login">
-                            <Button size="sm">Увійти</Button>
+                            <Button size="sm">Login</Button>
                         </Link>
                     )}
                 </div>

@@ -9,8 +9,8 @@ import React from "react";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-    title: "SurrealRecipes",
-    description: "Найкращі рецепти на SurrealDB",
+    title: "Surreal Recipes",
+    description: "The best recipes on SurrealDB",
 };
 
 export default function RootLayout({ children, }: {
