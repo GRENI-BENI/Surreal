@@ -1,0 +1,44 @@
+services:
+  surrealdb:
+    image: surrealdb/surrealdb:latest
+    container_name: recipe_surrealdb
+    restart: unless-stopped
+    user: root
+    ports:
+      - "8000:8000"
+    command: start --log trace --user root --pass root memory
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: recipe_backend
+    restart: unless-stopped
+    ports:
+      - "4000:3000"
+    environment:
+      - DB_URL=http://surrealdb:8000/rpc
+      - DB_USER=root
+      - DB_PASS=root
+      - DB_NS=test
+      - DB_DB=test
+      - JWT_SECRET=your_super_secret_key
+    depends_on:
+      - surrealdb
+
+  web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: recipe_frontend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://localhost:4000/api
+    depends_on:
+      - api
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
