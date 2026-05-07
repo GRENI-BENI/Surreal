@@ -12,15 +12,27 @@ export class RecipeService {
             return this.getAllRecipes();
         }
 
+        const terms = ingredientNames
+            .map((t) => t.trim().toLowerCase())
+            .filter((t) => t.length > 0);
+        if (terms.length === 0) {
+            return this.getAllRecipes();
+        }
+
+        // A recipe matches if, for any search term, its name OR any ingredient
+        // name contains that term (case-insensitive substring).
+        // The graph projection (->contains->ingredient.name) is bound to a
+        // local variable so .any() resolves on the array, not per-element.
         const query = `
             SELECT id, name, difficulty, prep_time + cook_time AS total_time, category, image_url,
                    ->contains->ingredient.name AS ingredients
             FROM recipe
-            WHERE ->contains->ingredient ALLINSIDE (
-                SELECT VALUE id FROM ingredient WHERE name IN $names
+            WHERE $terms.any(|$q|
+                string::lowercase(name).contains($q)
+                OR array::any(->contains->ingredient.name, |$n| string::lowercase($n).contains($q))
             )
         `;
-        const result = await db.query<Recipe[][]>(query, { names: ingredientNames });
+        const result = await db.query<Recipe[][]>(query, { terms });
         return result[0] || [];
     }
     
@@ -29,9 +41,9 @@ export class RecipeService {
         const query = `
             SELECT id, name, difficulty, prep_time + cook_time AS total_time, category, image_url
             FROM recipe
-            WHERE NOT ->contains->ingredient IN (
-                SELECT VALUE ->allergic_to->ingredient FROM user:⟨${uId}⟩
-            )
+            WHERE !(->contains->ingredient ANYINSIDE (
+                SELECT VALUE ->allergic_to->ingredient FROM ONLY user:⟨${uId}⟩
+            ))
         `;
         const result = await db.query<Recipe[][]>(query);
         return result[0] || [];

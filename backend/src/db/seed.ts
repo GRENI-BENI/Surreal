@@ -120,6 +120,17 @@ export async function runSeed() {
       RELATE ingredient:beef->substitute->ingredient:tofu SET note = 'Vegan alternative';
       RELATE ingredient:milk->substitute->ingredient:rice SET note = 'Lactose-free substitute';
       RELATE ingredient:lime->substitute->ingredient:lemon SET note = 'For a more exotic citrus flavor';
+      RELATE ingredient:lemon->substitute->ingredient:lime SET note = 'For a sharper, more tropical flavor';
+      RELATE ingredient:parmesan->substitute->ingredient:cheese SET note = 'Saltier, sharper Italian alternative';
+      RELATE ingredient:cheese->substitute->ingredient:parmesan SET note = 'Milder, nuttier Italian alternative';
+      RELATE ingredient:chicken->substitute->ingredient:tofu SET note = 'Plant-based protein alternative';
+      RELATE ingredient:shrimp->substitute->ingredient:chicken SET note = 'Use diced chicken if avoiding seafood';
+      RELATE ingredient:mushrooms->substitute->ingredient:tofu SET note = 'Meaty texture for vegan dishes';
+      RELATE ingredient:chicken->substitute->ingredient:shrimp SET note = 'Use shrimp for a seafood version';
+      RELATE ingredient:beef->substitute->ingredient:mushrooms SET note = 'Meaty texture without the meat';
+      RELATE ingredient:bacon->substitute->ingredient:tofu SET note = 'Smoked tofu strips for a vegan twist';
+      RELATE ingredient:mushrooms->substitute->ingredient:bacon SET note = 'For a smoky, meaty bite';
+      RELATE ingredient:shrimp->substitute->ingredient:tofu SET note = 'Plant-based seafood swap';
     `);
 
     // Insert Recipe

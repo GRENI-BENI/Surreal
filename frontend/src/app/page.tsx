@@ -31,7 +31,7 @@ export default function HomePage() {
                     <div className="relative w-full sm:w-64">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
                         <Input
-                            placeholder="Search by ingredient..."
+                            placeholder="Search by name or ingredient..."
                             className="pl-10 rounded-full bg-slate-50"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}

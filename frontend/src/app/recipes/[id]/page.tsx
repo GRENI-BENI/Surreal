@@ -7,8 +7,10 @@ import {Badge} from '@/components/ui/badge';
 import {Separator} from '@/components/ui/separator';
 import {useRecipe} from '@/hooks/useRecipe';
 import {useProfile} from '@/hooks/useProfile';
+import {useSubstitutes} from '@/hooks/useSubstitutes';
 import {useAuthStore} from '@/store/useAuthStore';
 import {ReviewForm} from './ReviewForm'; // Створимо цей компонент окремо
+import {SubstitutesPopover} from './SubstitutesPopover';
 import {cn} from '@/lib/utils';
 
 export default function RecipePage() {
@@ -17,6 +19,11 @@ export default function RecipePage() {
     const { user } = useAuthStore();
     const { data: recipe, isLoading, error } = useRecipe(id as string);
     const { savedRecipes, toggleSaveRecipe } = useProfile();
+
+    // Pre-fetch substitutes for every ingredient so we can hide the trigger
+    // for ingredients that have none. Hook order is stable across renders.
+    const ingredientIds = recipe?.ingredients?.map(i => i.ingredient.id) ?? [];
+    const { substitutesById } = useSubstitutes(ingredientIds);
 
     const isSaved = savedRecipes.data?.some(r => r.id === recipe?.id) || false;
 
@@ -118,14 +125,25 @@ export default function RecipePage() {
                         <Utensils className="w-6 h-6 text-orange-500" /> Ingredients
                     </h3>
                     <ul className="space-y-3">
-                        {recipe.ingredients?.map((item, idx) => (
-                            <li key={idx} className="flex justify-between items-center p-4 rounded-2xl bg-white border shadow-sm hover:border-orange-200 transition-colors">
-                                <span className="font-medium">{item.ingredient.name}</span>
-                                <span className="bg-orange-50 text-orange-700 px-3 py-1 rounded-full text-sm font-bold">
-                                    {item.amount} {item.unit}
-                                </span>
-                            </li>
-                        ))}
+                        {recipe.ingredients?.map((item, idx) => {
+                            const subs = substitutesById.get(item.ingredient.id) || [];
+                            return (
+                                <li key={idx} className="flex justify-between items-center p-4 rounded-2xl bg-white border shadow-sm hover:border-orange-200 transition-colors">
+                                    <div className="flex items-center gap-2">
+                                        <span className="font-medium">{item.ingredient.name}</span>
+                                        {subs.length > 0 && (
+                                            <SubstitutesPopover
+                                                ingredientName={item.ingredient.name}
+                                                substitutes={subs}
+                                            />
+                                        )}
+                                    </div>
+                                    <span className="bg-orange-50 text-orange-700 px-3 py-1 rounded-full text-sm font-bold">
+                                        {item.amount} {item.unit}
+                                    </span>
+                                </li>
+                            );
+                        })}
                     </ul>
                 </div>
 
